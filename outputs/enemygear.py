@@ -25,6 +25,11 @@ if __name__=='__main__':
  np.savez_compressed(root/'enemygear.npz',lv=board.norm(np.array(xs)),rank=ys,icons=board.norm(np.array(icons)),armor=armor,names=names)
 with np.load(root/'enemygear.npz') as db:
  lv,rank,icons,armor,names=[db[k] for k in ['lv','rank','icons','armor','names']]
+# Supplement catalog artwork with actual in-game shop templates.
+by_name=dict(zip(names,armor))
+icons=np.vstack((icons,board.icons))
+armor=np.concatenate((armor,[by_name[n] for n in board.names]))
+names=np.concatenate((names,board.names))
 def read(im,gear):
  levels=[]
  for j in range(10):
@@ -43,7 +48,15 @@ def read(im,gear):
   if tile.reshape(-1,3).std(0).max()<13:continue
   k=int(s.argmax())
   if s[k]>.55 and s[k]-max(s[armor!=armor[k]])>.065:rows[j//6].append((str(names[k]),int(armor[k])))
-  else:rows[j//6].append(('?',None))
+  else:
+   x,y=1069+45*(j%6),110+62*(j//6)
+   variants=np.array([board.icon(im.crop((x+dx-z,y+dy-z,x+dx+z,y+dy+z)))
+                      for z in (16,19,22) for dx in (-2,0,2) for dy in (-2,0,2)])
+   best=(board.norm(variants)@icons.T/300).max(0)
+   k=int(best.argmax())
+   if best[k]>.65 and best[k]-max(best[armor!=armor[k]])>.08:
+    rows[j//6].append((str(names[k]),int(armor[k])))
+   else:rows[j//6].append(('?',None))
  return levels,rows
 
 from functools import lru_cache
@@ -70,8 +83,43 @@ def estimate(samples,latest):
         result['growth']=round(float(np.median(slopes)),2)
     return result
 
+
+# S36 formal update https://www.wangyoushe.com/info/Ej6wc
+catalog=json.loads((root/'hero_armor.json').read_text('utf8'))
+observed={'元流之子(射手)':13,'孙权':13.5,'刀锋宝贝':15.5,'心魔六耳':15.5}
+roles={h['cname']:h['hero_type'] for h in json.loads((root/'herolist.json').read_text('utf8'))}
+typical={r:float(np.median([v[1] for n,v in catalog.items() if roles[n]==r])) for r in set(roles.values())}
+
+def resolve(n,events):
+    gear=None
+    attrs=[]
+    pairs=[]
+    last_level=None
+    # Pair in either order, using only events already visible at this timestamp.
+    equips=[e for e in events if e[2] is not None]
+    for t,l,row,a in events:
+        if l:last_level=l
+        if row is not None:
+            gear=(t,l,row)
+            continue
+        if a is None or not 50<=a<=3000:continue
+        near=[e for e in equips if abs(e[0]-t)<=6 and (not l or not e[1] or e[1]==l)]
+        match=min(near,key=lambda e:abs(e[0]-t),default=None)
+        old=total(match[2]) if match else None
+        level=l or (match and match[1])
+        attrs.append((t,a,level,old))
+        if level and old is not None:pairs.append((t,level,a,old))
+    if not gear and not attrs:return
+    gt,gl,items=gear or (None,None,None)
+    t,a,l,_=attrs[-1] if attrs else (None,None,None,None)
+    base,g=catalog.get(n,(150,observed.get(n,typical.get(roles.get(n)))))
+    source='S36公告' if n in catalog else '录像拟合' if n in observed else '同职业中位数'
+    return dict(t=t,base=a,level=l,current=last_level,gearTime=gt,gearLevel=gl,
+                items=[k for k,_ in items or []],equipment=total(items),initial=base,
+                growth=g,source=source,pairs=pairs[-24:])
+
 def timeline(key,boards,identify):
-    gear={};samples={}
+    events={}
     for t,i,b in boards:
         isgear=b['kind']=='gear'
         labels=identify(i)
@@ -79,13 +127,6 @@ def timeline(key,boards,identify):
         levels,rows=board_data(key,i,isgear)
         for j,n in enumerate(labels):
             if not n or labels.count(n)!=1:continue
-            l=levels[j]
-            if isgear:
-                gear[n]=(t,l,rows[j])
-            else:
-                a=b['table'][10+j][2]
-                if a is None:continue
-                gt,gl,row=gear.get(n,(-100,None,None))
-                paired=t-gt<=6 and (not l or not gl or l==gl)
-                samples.setdefault(n,[]).append((t,a,l or (gl if paired else None),total(row) if paired else None))
-    return {n:estimate(s,gear.get(n)) for n,s in samples.items()}
+            events.setdefault(n,[]).append((t,levels[j],rows[j] if isgear else None,
+                                            None if isgear else b['table'][10+j][2]))
+    return {n:d for n,v in events.items() if (d:=resolve(n,v))}

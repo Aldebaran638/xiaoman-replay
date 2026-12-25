@@ -15,3 +15,5 @@
 !/outputs/verified-gold.json
 !/tests/
 !/tests/*.js
+
+!/outputs/hero_armor.json
