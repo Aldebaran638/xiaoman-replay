@@ -1,0 +1,46 @@
+<!doctype html>
+<html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>小满复盘 · 连招试算</title>
+<style>
+body{background:#0c1420;color:#dce9f9;font:16px/1.6 system-ui;margin:6vh auto;padding:0 5%;max-width:900px}
+small,p{color:#9eb7d0}h1,b{color:#69e3c8}form,article{background:#121f2f;padding:20px;border-radius:16px;border:1px solid #273950}
+form{display:grid;grid-template-columns:repeat(auto-fit,minmax(158px,1fr));gap:14px}input[type=number]{box-sizing:border-box;width:100%;padding:9px;font:inherit;color:inherit;background:#09121f;border:1px solid #486079;border-radius:7px}
+input{accent-color:#69e3c8}article{margin:10px 0}strong{float:right}h1{margin:0}section{clear:both}
+</style>
+<small>XIAOMAN REPLAY　/　离线工具</small>
+<h1>姬小满 · 连招试算</h1>
+<p>固定英雄 15 级，百穿铭文。可修改物攻面板以计算普攻。试算假设连招命中，不判断距离、走位或目标特殊被动。</p>
+<form id="inputs">
+<label>最大生命<input name="M" type="number" min="1" value="15000" required></label>
+<label>剩余生命<input name="h" type="number" min="1" value="3804" required></label>
+<label>物理防御<input name="armor" type="number" min="0" value="400" required></label>
+<label>护盾<input name="shield" type="number" min="0" value="0" required></label>
+<label>面板物攻<input name="attack" type="number" min="1" value="545" required></label>
+<label>一技能等级<input name="one" type="number" min="1" max="6" value="6" required></label>
+<label>二技能等级<input name="two" type="number" min="1" max="6" value="6" required></label>
+<label>一技能次数<input name="a" type="number" min="0" max="2" value="2" required></label>
+<label>二技能次数<input name="b" type="number" min="0" max="2" value="2" required></label>
+<label><input name="ult" type="checkbox" checked>大招可用</label>
+<label><input name="item" value="强者破军" type="checkbox" checked>破军</label>
+<label><input name="item" value="暗影战斧" type="checkbox">暗影战斧</label>
+<label><input name="item" value="碎星锤" type="checkbox">碎星锤</label>
+</form>
+<h2>可用方案</h2><section id="results"></section>
+<p>⁺ 表示强化。11 边缘伤害仍是估算。多件装备的结果可能超出标定范围。</p>
+<script src="outputs/damage.js"></script>
+<script>
+const form=document.querySelector('form'),out=document.querySelector('#results')
+function refresh(){
+ const data=new FormData(form),val=k=>Number(data.get(k))
+ out.replaceChildren()
+ if(!form.checkValidity()||val('h')>val('M')){out.textContent='请检查数值范围，剩余生命不能超过最大生命。';return}
+ const plans=recommend({items:data.getAll('item'),M:val('M'),h:val('h'),armor:val('armor'),immune:0,ranks:[val('one'),val('two'),3,val('a'),val('b')],level:15,shield:val('shield'),attack:val('attack'),ult:data.has('ult'),mode:''}).visible
+ for(const plan of plans.slice(0,8)){
+  const row=document.createElement('article')
+  row.innerHTML='<strong>'+(plan.kill?'预计击杀':'余 '+plan.left)+'</strong><b>'+plan.name+'</b><br><small>扣血 '+plan.loss+'　'+plan.r.log.map(x=>x[0]).join(' → ')+'</small>'
+  out.append(row)
+ }
+ if(!plans.length)out.textContent='当前次数不足。'
+}
+form.oninput=refresh;form.onsubmit=e=>e.preventDefault();refresh()
+</script></html>

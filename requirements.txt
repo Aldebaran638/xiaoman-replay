@@ -1,0 +1,6 @@
+numpy>=2.1
+Pillow>=10
+av>=13
+torch>=2.5
+scikit-learn>=1.5
+pywin32; sys_platform=="win32"

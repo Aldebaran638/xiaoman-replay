@@ -1,0 +1,1043 @@
+<!doctype html><html lang="zh"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>小满助手 · 连招分析</title><link rel="icon" href="data:,">
+<style>:root{
+--bg:#070e17;--surface:#0d1a28;--surface-2:#112335;--surface-3:#152a3e;
+--hair:rgba(124,170,205,.16);--hair-strong:rgba(124,170,205,.3);
+--ink:#e9f2fa;--ink-2:#a9bfd3;--ink-3:#6f8aa5;
+--accent:#53d6c8;--accent-soft:rgba(83,214,200,.12);--accent-line:rgba(83,214,200,.42);
+--warn:#f3b562;--warn-soft:rgba(243,181,98,.14);--warn-line:rgba(243,181,98,.4);
+--err:#ff8a7e;--err-soft:rgba(255,138,126,.13);--err-line:rgba(255,138,126,.4);
+--r:10px;--r-sm:7px;--ease:cubic-bezier(.22,1,.36,1);
+--topbar-h:52px;
+}
+*,*::before,*::after{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%;overflow-x:clip}
+body{margin:0;min-height:100vh;min-height:100dvh;overflow-x:clip;background:radial-gradient(1100px 520px at 82% -12%,rgba(83,214,200,.07),transparent 62%),var(--bg);color:var(--ink);font:14px/1.5 "Microsoft YaHei UI","Segoe UI",system-ui,sans-serif;font-variant-numeric:tabular-nums;-webkit-font-smoothing:antialiased}
+button,input,select{font:inherit;color:inherit}
+button{cursor:pointer}
+a{color:var(--accent);text-decoration:none}
+a:hover{text-decoration:underline}
+output{display:block;white-space:pre-line}
+[hidden]{display:none!important}
+::selection{background:rgba(83,214,200,.28)}
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.sprite{position:absolute;width:0;height:0;overflow:hidden}
+.ic{width:18px;height:18px;flex:none;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+
+/* atoms: every bare button gets tactile borderless-default feel; ids/classes add emphasis */
+button,.atom-btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;min-height:34px;padding:0 10px;border:1px solid transparent;border-radius:var(--r-sm);background:transparent;color:var(--ink-2);white-space:nowrap;font-size:13px;transition:transform .14s var(--ease),color .18s ease,background-color .18s ease,border-color .18s ease}
+button:hover,.atom-btn:hover{color:var(--ink);background:rgba(124,170,205,.08)}
+button:active,.atom-btn:active{transform:scale(.94) translateY(1px)}
+button:disabled{opacity:.38;pointer-events:none}
+.atom-btn.tint,.tint{background:var(--accent-soft);border-color:var(--accent-line);color:var(--accent)}
+.atom-btn.tint:hover,.tint:hover{background:rgba(83,214,200,.2)}
+.atom-btn.line,.line-btn{border-color:var(--hair-strong)}
+.icon-btn{width:34px;padding:0}
+.tlink{min-height:26px;padding:0 7px;color:var(--accent);font-size:12px}
+.badge,.pill{display:inline-flex;align-items:center;gap:4px;height:20px;padding:0 7px;border:1px solid var(--hair);border-radius:999px;font-size:11px;line-height:1;color:var(--ink-3);background:rgba(124,170,205,.06);white-space:nowrap}
+.badge.accent,.pill.accent{color:var(--accent);border-color:var(--accent-line);background:var(--accent-soft)}
+.meta{font-size:12px;color:var(--ink-3);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}
+.kicker{font-size:12px;font-weight:600;letter-spacing:.06em;color:var(--ink-3);white-space:nowrap}
+.push{margin-left:auto}
+.note-line{font-size:12px;color:var(--ink-3);line-height:1.6}
+.note{font-size:12px;color:var(--ink-3);line-height:1.6}
+.hint{font-size:11px;color:var(--ink-3)}
+
+/* topbar */
+.topbar{position:sticky;top:0;z-index:40;background:rgba(8,16,25,.86);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);border-bottom:1px solid var(--hair)}
+.topbar-in{max-width:1360px;margin:0 auto;height:var(--topbar-h);padding:0 14px;display:flex;align-items:center;gap:8px}
+.brand{display:flex;align-items:center;gap:7px;font-weight:700;font-size:15px;letter-spacing:.02em;color:var(--ink);flex:none}
+.brand .ic{color:var(--accent);width:20px;height:20px}
+.brand-name{white-space:nowrap}
+.tabs{display:flex;gap:2px;padding:3px;border:1px solid var(--hair);border-radius:9px;background:rgba(13,26,40,.7);flex:none}
+.tab{height:28px;min-height:28px;padding:0 9px;border:0;border-radius:6px;background:transparent;color:var(--ink-3);font-size:13px;gap:5px}
+.tab:hover{color:var(--ink-2);background:transparent}
+.tab:active{transform:scale(.95)}
+.tab.on{background:var(--accent-soft);color:var(--accent)}
+.tab .ic{width:15px;height:15px}
+.ver{font-size:11px;color:var(--ink-3);white-space:nowrap;flex:none}
+
+/* pickers / popovers / sheet */
+.native-select{position:absolute;width:1px;height:1px;opacity:0;pointer-events:none;overflow:hidden;clip-path:inset(50%)}
+.picker{position:relative;display:inline-flex;min-width:0}
+.picker-trigger{display:inline-flex;align-items:center;gap:6px;height:34px;min-height:34px;padding:0 8px;border:1px solid transparent;border-radius:var(--r-sm);background:transparent;color:var(--ink-2);min-width:0;max-width:100%;font-size:13px}
+.picker-trigger:hover{background:rgba(124,170,205,.08);color:var(--ink)}
+.picker-trigger:active{transform:scale(.97)}
+.picker-trigger:disabled{opacity:.38;pointer-events:none}
+.picker-trigger .ic{width:15px;height:15px;color:var(--ink-3)}
+.picker-trigger .chev{width:13px;height:13px;transition:transform .2s var(--ease)}
+.picker.open>.picker-trigger .chev,.picker.open>.picker-trigger .chev{transform:rotate(180deg)}
+.picker-label{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;text-align:left;min-width:0}
+.picker-pop{position:absolute;top:calc(100% + 5px);left:0;z-index:50;min-width:180px;max-width:min(320px,86vw);max-height:min(320px,52vh);overflow-y:auto;padding:4px;border:1px solid var(--hair-strong);border-radius:var(--r);background:var(--surface-2);box-shadow:0 18px 44px rgba(0,0,0,.45);opacity:0;visibility:hidden;transform:translateY(-4px) scale(.98);transform-origin:top left;pointer-events:none;transition:opacity .16s ease,transform .2s var(--ease),visibility 0s linear .2s;scrollbar-width:none}
+.picker-pop::-webkit-scrollbar{display:none}
+.picker.end .picker-pop,.picker.end>.picker-pop{left:auto;right:0;transform-origin:top right}
+.picker.open>.picker-pop{opacity:1;visibility:visible;transform:none;pointer-events:auto;transition:opacity .16s ease,transform .2s var(--ease)}
+.picker-pop.info{width:min(340px,86vw);max-height:none;overflow:visible;padding:10px 12px;font-size:12px;line-height:1.6;color:var(--ink-2);white-space:normal}
+.note-line+.note-line{margin-top:6px}
+.pick-opt{display:flex;width:100%;align-items:center;justify-content:space-between;gap:12px;min-height:32px;padding:5px 8px;border:0;border-radius:6px;background:transparent;color:var(--ink-2);text-align:left;font-size:13px;white-space:normal}
+.pick-opt:hover{background:rgba(124,170,205,.09);color:var(--ink)}
+.pick-opt.on{background:var(--accent-soft);color:var(--accent)}
+.pick-opt .ic{width:15px;height:15px}
+.sheet{position:fixed;inset:0;z-index:70;display:flex;align-items:center;justify-content:center;padding:16px;opacity:0;pointer-events:none;transition:opacity .18s ease}
+.sheet.open{opacity:1;pointer-events:auto}
+.sheet-bg{position:absolute;inset:0;background:rgba(3,8,14,.66)}
+.sheet-panel{position:relative;display:flex;flex-direction:column;width:min(460px,100%);max-height:min(72vh,560px);border:1px solid var(--hair-strong);border-radius:14px;background:var(--surface-2);box-shadow:0 24px 70px rgba(0,0,0,.55);opacity:0;transform:translate3d(0,14px,0) scale(.98);transition:transform .24s var(--ease),opacity .18s ease;overflow:hidden}
+.sheet.open .sheet-panel{opacity:1;transform:translate3d(0,0,0) scale(1)}
+.sheet-head{display:flex;align-items:center;justify-content:space-between;gap:8px;height:48px;padding:0 8px 0 16px;border-bottom:1px solid var(--hair);flex:none}
+.sheet-title{font-size:13px;font-weight:600;color:var(--ink-2)}
+.sheet-body{overflow-y:auto;padding:8px;display:flex;flex-direction:column;gap:2px;scrollbar-width:none}
+.sheet-body::-webkit-scrollbar{display:none}
+.sheet-body .pick-opt{min-height:40px;padding:8px 10px}
+@media(max-width:560px){
+.sheet{align-items:flex-end;padding:0}
+.sheet-panel{width:100%;max-height:70vh;border-radius:14px 14px 0 0;transform:translate3d(0,20px,0)}
+}
+
+/* page frame */
+main{max-width:1360px;margin:0 auto;padding:14px 14px 44px}
+.page-head,.head{display:flex;align-items:center;gap:10px;flex-wrap:wrap;min-height:44px;padding:4px 4px 10px}
+.page-head h1,.head h1{font-size:20px;font-weight:650;margin:0;letter-spacing:-.01em}
+.page-head p,.head p{margin:0}
+.panel,section.panel{background:linear-gradient(180deg,var(--surface),rgba(13,26,40,.72));border:1px solid var(--hair);border-radius:14px;min-width:0;margin-bottom:12px}
+.panel-head{display:flex;align-items:center;gap:10px;min-height:48px;padding:10px 12px 10px 16px;border-bottom:1px solid var(--hair);flex-wrap:wrap}
+.panel-body{padding:12px 14px 14px;display:flex;flex-direction:column;gap:10px;min-width:0}
+h2{font-size:15px;font-weight:650;margin:0}
+#layout{display:grid;grid-template-columns:minmax(0,1fr) minmax(300px,360px);gap:12px;align-items:start}
+#layout>div,.col-main{display:flex;flex-direction:column;gap:12px;min-width:0}
+@media(max-width:1000px){#layout{grid-template-columns:minmax(0,1fr)}}
+.line{display:flex;align-items:center;gap:8px;flex-wrap:wrap;min-width:0}
+
+/* watch */
+#watch{padding:0;overflow:hidden;margin-bottom:0}
+#watch .panel-head{border-bottom:0;min-height:44px}
+#state{font-size:13px;color:var(--ink)}
+#fps{color:var(--ink-3);font-size:12px}
+.stage-wrap{padding:0 14px}
+.stage{position:relative;aspect-ratio:20/9;background:#04090f;border-radius:12px;overflow:hidden;border:1px solid var(--hair)}
+#shot,#marks{position:absolute;inset:0;width:100%;height:100%}
+#shot{cursor:crosshair;object-fit:contain}#marks{pointer-events:none}
+#shot:not([src]){visibility:hidden}
+.tag{position:absolute;left:12px;bottom:10px;padding:3px 8px;border-radius:6px;background:rgba(6,13,22,.86);border:1px solid var(--hair-strong);color:var(--ink);font-size:12px}
+.watch-info{padding:10px 14px 14px;display:flex;flex-direction:column;gap:4px}
+#summary{font-size:13px;color:var(--ink-2)}
+#readout{color:var(--accent);font-weight:600;font-size:13px}
+#brief{display:none;gap:10px;flex-wrap:wrap}
+#watch:fullscreen{background:#050b12;display:flex;flex-direction:column;justify-content:center;border:0;border-radius:0;margin:0}
+#watch:fullscreen .stage-wrap{width:min(100%,calc((100vh - 200px)*2.222));margin:auto;padding:0}
+#watch:fullscreen #readout{display:block;padding:0 16px}
+#watch:fullscreen #brief{display:flex;padding:8px 16px 12px}
+
+/* tools */
+#tools{display:flex;flex-direction:column;gap:12px}
+#tools .panel{margin-bottom:0}
+#tools .panel-head .atom-btn{min-height:30px;padding:0 9px;font-size:12px}
+#tools .panel-head .atom-btn.tint{background:var(--accent-soft)}
+.gear-grid,#gear{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:6px}
+@media(max-width:900px){.gear-grid,#gear{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media(max-width:520px){.gear-grid,#gear{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.form-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(118px,1fr));gap:8px;align-items:end}
+.field{display:flex;flex-direction:column;gap:4px;min-width:0;font-size:12px;margin:0}
+.field.inline{flex-direction:row;align-items:center;gap:6px}
+.f-label{font-size:11px;color:var(--ink-3);white-space:nowrap}
+.inp{width:100%;height:34px;min-width:0;padding:0 9px;border:1px solid var(--hair-strong);border-radius:8px;background:rgba(7,14,23,.55);color:var(--ink);font-size:13px;outline:none;transition:border-color .16s ease,box-shadow .16s ease}
+.inp:focus{border-color:var(--accent-line);box-shadow:0 0 0 3px var(--accent-soft)}
+.inp::placeholder{color:var(--ink-3)}
+input[type=number]{-moz-appearance:textfield}
+input[type=number]::-webkit-inner-spin-button{opacity:.35}
+input[type=range]{accent-color:var(--accent);width:100%;min-width:0}
+td input[type=number]{width:74px;height:30px;padding:0 6px;border:1px solid var(--hair-strong);border-radius:7px;background:rgba(7,14,23,.55);color:var(--ink);font-size:12px;outline:none}
+.hp-row{display:grid;grid-template-columns:minmax(0,140px) minmax(0,1fr);gap:10px;align-items:end}
+.slider-row{display:flex;align-items:center;gap:8px;min-height:34px}
+#percent{color:var(--accent);font-size:13px;min-width:46px;text-align:right}
+#stats{font-size:12px;color:var(--ink-3);min-height:0}
+#stats:empty{display:none}
+.gear-grid .picker,.gear-grid .picker-trigger{width:100%}
+.gear-grid .picker-trigger{justify-content:space-between;border-color:var(--hair);background:rgba(7,14,23,.5);height:34px;padding:0 8px}
+#skillPanel .panel-head .field.inline{padding:0 2px}
+#skillPanel .panel-head .picker-trigger{border-color:var(--hair);background:rgba(7,14,23,.5);height:30px;min-height:30px}
+#keys{display:flex;flex-wrap:wrap;gap:6px}
+#keys button{min-height:30px;padding:0 10px;border:1px solid var(--hair);border-radius:8px;background:rgba(17,35,53,.55);color:var(--ink-2);font-size:12px}
+#keys button:hover{color:var(--ink);border-color:var(--hair-strong);background:rgba(124,170,205,.09)}
+.seq-row{display:flex;align-items:flex-end;gap:6px;flex-wrap:wrap}
+.seq-row .field{flex:1 1 180px}
+#result{font-size:15px;font-weight:650;color:var(--accent);min-height:0}
+#result:empty{display:none}
+.hpbar{display:flex;height:12px;border-radius:6px;overflow:hidden;background:rgba(7,14,23,.7);border:1px solid var(--hair)}
+#left{background:var(--accent)}
+#lost{background:var(--warn)}
+.bar-legend{display:flex;align-items:center;gap:12px;font-size:11px;color:var(--ink-3);flex-wrap:wrap}
+.bar-legend i{display:inline-block;width:8px;height:8px;border-radius:2px;margin-right:4px}
+.bar-legend .l{background:var(--accent)}.bar-legend .o{background:var(--warn)}
+
+/* tables */
+.tablewrap,.scroll{overflow:auto;border:1px solid var(--hair);border-radius:10px;max-width:100%;scrollbar-width:none}
+.tablewrap::-webkit-scrollbar,.scroll::-webkit-scrollbar{display:none}
+table{border-collapse:collapse;width:100%;font-size:12px;white-space:nowrap}
+th{position:sticky;top:0;z-index:1;background:var(--surface-2);color:var(--ink-3);font-weight:600;text-align:right;padding:8px 10px;border-bottom:1px solid var(--hair)}
+td{padding:7px 10px;text-align:right;border-bottom:1px solid rgba(124,170,205,.08);color:var(--ink-2)}
+tr:last-child td{border-bottom:0}
+tbody tr:hover{background:rgba(124,170,205,.05)}
+th:first-child,td:first-child{text-align:left}
+
+/* suggest */
+#suggest{padding:0;overflow:hidden}
+#suggest .panel-body{gap:10px}
+#best{display:block;padding:13px 15px;border-radius:11px;background:var(--accent-soft);border:1px solid var(--accent-line);color:var(--accent);font-size:16px;font-weight:650;line-height:1.45}
+#best:empty{display:none}
+#choices{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:8px}
+#choices:empty{display:none}
+.pick{display:grid;grid-template-columns:1fr auto;align-items:center;gap:4px 10px;padding:10px 12px;border:1px solid var(--hair);border-radius:10px;background:rgba(17,35,53,.55);font-size:12px;color:var(--ink-2);min-width:0}
+.pick em{grid-area:1/2;font-style:normal;font-weight:650;color:var(--warn);font-size:13px;white-space:nowrap}
+.pick b{grid-area:1/1;font-size:15px;font-weight:650;color:var(--ink);letter-spacing:.02em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.pick i{grid-area:2/1/3/3;display:block;height:4px;border-radius:4px;background:var(--warn);min-width:4px}
+.pick div{grid-area:3/1/4/3;font-size:11px;color:var(--ink-3);text-align:left;white-space:nowrap}
+.pick.kill{border-color:var(--accent-line);box-shadow:inset 3px 0 0 var(--accent)}
+.pick.kill em{color:var(--accent)}.pick.kill i{background:var(--accent)}
+#assume:empty{display:none}
+
+/* scorebox & status */
+.switch{display:inline-flex;align-items:center;gap:6px;font-size:12px;color:var(--ink-2);cursor:pointer;user-select:none;white-space:nowrap}
+.switch input{position:absolute;opacity:0;width:1px;height:1px}
+.switch .track{width:30px;height:18px;border-radius:999px;background:rgba(124,170,205,.18);position:relative;transition:background-color .18s ease,box-shadow .18s ease;flex:none}
+.switch .track::after{content:"";position:absolute;top:2px;left:2px;width:14px;height:14px;border-radius:50%;background:var(--ink-2);transition:transform .2s var(--ease),background-color .18s ease}
+.switch input:checked+.track{background:var(--accent-soft);box-shadow:inset 0 0 0 1px var(--accent-line)}
+.switch input:checked+.track::after{transform:translateX(12px);background:var(--accent)}
+.status-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+@media(max-width:760px){.status-grid{grid-template-columns:minmax(0,1fr)}}
+#gs,#ss{min-height:34px;display:flex;align-items:center;padding:6px 10px;border:1px solid var(--hair);border-radius:8px;background:rgba(17,35,53,.55);font-size:12px;color:var(--ink-2)}
+#roster tr.me td{color:var(--accent)}
+
+/* collapse */
+.collapse{display:grid;grid-template-rows:0fr;opacity:0;transition:grid-template-rows .26s var(--ease),opacity .2s ease}
+.collapse.open{grid-template-rows:1fr;opacity:1}
+.collapse>.cin{overflow:hidden;min-height:0}
+.col-head{display:inline-flex;align-items:center;justify-content:flex-start;gap:6px;min-height:32px;padding:0 8px;border:0;border-radius:7px;background:transparent;color:var(--ink-2);font-size:12px;align-self:flex-start}
+.col-head:hover{color:var(--ink);background:rgba(124,170,205,.07)}
+.col-head .ic{width:15px;height:15px;color:var(--ink-3);transition:transform .22s var(--ease)}
+.col-head[aria-expanded="true"] .ic{transform:rotate(90deg)}
+.cin-inner,.panel-body>.collapse>.cin{display:flex;flex-direction:column;gap:10px;padding:8px 2px 4px}
+
+/* practice / quiz */
+#practice{padding:0;overflow:hidden}
+#practiceBar{min-height:0;padding:10px 14px;border-bottom:1px solid var(--hair);display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+#practiceBar:has(#saveHint:empty){display:none}
+#solve{background:var(--accent-soft);border-color:var(--accent-line);color:var(--accent);font-weight:600}
+#solve:hover{background:rgba(83,214,200,.2);color:var(--accent)}
+#saveHint{font-size:12px;color:var(--ink-3)}
+#quiz{padding:12px 14px 14px}
+#quiz>section{padding:0;margin:0;border:0;background:transparent}
+.question{display:grid;grid-template-columns:208px minmax(0,1fr);gap:18px;align-items:center;margin-top:10px}
+.question>div:first-child{display:flex;align-items:flex-start;gap:8px}
+.bodypic{width:148px;border-radius:10px;border:1px solid var(--hair);display:block}
+.targetpic{width:46px;height:46px;border-radius:50%;border:1px solid var(--hair-strong);background:#0b1624;display:block}
+.question p{font-size:12px;color:var(--ink-3);margin:0 0 8px}
+.answers{display:grid;grid-template-columns:repeat(auto-fit,minmax(108px,1fr));gap:6px}
+.answers button{justify-content:flex-start;gap:6px;min-height:40px;padding:4px 8px;border:1px solid var(--hair);border-radius:8px;background:rgba(17,35,53,.55);color:var(--ink-2);font-size:13px;text-align:left;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;display:flex}
+.answers button:hover{color:var(--ink);border-color:var(--hair-strong);background:rgba(124,170,205,.09)}
+.answers img{width:30px;height:30px;border-radius:8px;flex:none}
+.actions{display:flex;gap:6px;flex-wrap:wrap;align-items:center;margin-top:10px}
+.actions button,.rowSpecial button{border:1px solid var(--hair-strong);border-radius:8px;background:rgba(17,35,53,.55);color:var(--ink-2);min-height:34px;padding:0 10px}
+.actions button:hover,.rowSpecial button:hover{color:var(--ink);background:rgba(124,170,205,.09)}
+.rowSpecial{display:flex;align-items:center;gap:6px;flex-wrap:wrap;margin-top:10px}
+.rowSpecial small{font-size:11px;color:var(--ink-3)}
+.slotPick{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-top:8px}
+.actions input[list]{width:150px;height:34px;padding:0 9px;border:1px solid var(--hair-strong);border-radius:8px;background:rgba(7,14,23,.55);color:var(--ink);font-size:13px;outline:none}
+.strip{display:flex;gap:8px;flex-wrap:wrap;margin-top:8px}
+.strip label{position:relative;cursor:pointer;border:2px solid transparent;border-radius:10px;overflow:hidden;flex:none;transition:border-color .16s ease}
+.strip label:has(:checked){border-color:var(--accent)}
+.strip img:first-child{width:118px;display:block;background:#050b12}
+.strip img:nth-child(2){position:absolute;bottom:5px;left:4px;border-radius:50%;width:24px;height:24px;border:1px solid var(--hair-strong)}
+.strip input{position:absolute;bottom:4px;right:4px;width:20px;height:20px;accent-color:var(--accent)}
+@media(max-width:720px){.question{grid-template-columns:minmax(0,1fr);gap:6px}}
+
+/* review / library */
+#review .panel-head #help{white-space:normal}
+#filters{display:flex;flex-wrap:wrap;gap:6px}
+#filters button{min-height:30px;padding:0 10px;border:1px solid var(--hair);border-radius:999px;background:rgba(17,35,53,.55);color:var(--ink-2);font-size:12px}
+#filters button:hover{color:var(--ink);border-color:var(--hair-strong)}
+#filters button.on{background:var(--accent-soft);border-color:var(--accent-line);color:var(--accent)}
+.review-filters{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.review-filters .picker-trigger{border-color:var(--hair);background:rgba(7,14,23,.5);height:34px;padding:0 8px}
+#library{display:grid;grid-template-columns:repeat(auto-fill,minmax(196px,1fr));gap:10px;padding-bottom:10px}
+#library:empty{display:none}
+article{background:rgba(13,26,40,.75);border:1px solid var(--hair);border-radius:12px;padding:8px;margin:0;min-width:0}
+article img.frame{width:100%;height:160px;object-fit:contain;background:#050b12;border-radius:8px;display:block}
+article .line{margin-top:6px;gap:6px;flex-wrap:nowrap}
+article img.face{width:28px;height:28px;border-radius:50%;border:1px solid var(--hair-strong);flex:none}
+article b{font-size:12px;color:var(--ink);font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;min-width:0}
+article small{font-size:11px;color:var(--ink-3);white-space:nowrap}
+article .picker{display:flex;width:100%;margin-top:8px}
+article .picker-trigger{width:100%;justify-content:space-between;border-color:var(--hair);background:rgba(7,14,23,.5);height:32px;min-height:32px;padding:0 8px;font-size:12px}
+#review>#quiz{padding:0 0 12px}
+#offline section{background:linear-gradient(180deg,var(--surface),rgba(13,26,40,.72));border:1px solid var(--hair);border-radius:14px;padding:14px;margin-bottom:12px}
+#offline h2{font-size:15px;margin-bottom:6px}
+#offline img{width:100%;border-radius:10px;border:1px solid var(--hair);margin-top:10px;display:block}
+
+/* lab */
+#lab>.scroll,#lab .lab-grid{display:grid;gap:12px}
+#lab>.scroll{overflow:visible;border:0;border-radius:0}
+.lab-links{display:flex;gap:12px;flex-wrap:wrap;padding:10px 4px;font-size:12px}
+.lab-links a{color:var(--ink-3)}.lab-links a:hover{color:var(--accent)}
+
+/* toast-free status */
+#status{font-size:12px;color:var(--ink-3)}
+
+/* narrow */
+@media(max-width:760px){
+.topbar-in{gap:4px;padding:0 8px}
+.brand-name{display:none}
+.tab .t-label{display:none}
+.tab{padding:0 8px}
+.btn-label{display:none}
+.ver{display:none}
+main{padding:10px 8px 34px}
+.panel-body{padding:10px 10px 12px}
+.panel-head{padding:8px 10px}
+.hp-row{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}
+}
+</style><body><svg class="sprite" aria-hidden="true" focusable="false">
+<symbol id="ic-mark" viewBox="0 0 24 24"><path d="M12 3 20 12 12 21 4 12Z"/><path d="M12 8.4 15.6 12 12 15.6 8.4 12Z"/></symbol>
+<symbol id="ic-info" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 11v5M12 7.5v.01"/></symbol>
+<symbol id="ic-chev" viewBox="0 0 24 24"><path d="m9 6 6 6-6 6"/></symbol>
+<symbol id="ic-cdown" viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></symbol>
+<symbol id="ic-check" viewBox="0 0 24 24"><path d="m5 12 5 5 9-10"/></symbol>
+<symbol id="ic-x" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></symbol>
+<symbol id="ic-target" viewBox="0 0 24 24"><circle cx="12" cy="12" r="7"/><path d="M12 2v4M12 18v4M2 12h4M18 12h4"/><circle cx="12" cy="12" r="1.5"/></symbol>
+<symbol id="ic-list" viewBox="0 0 24 24"><path d="M9 6h11M9 12h11M9 18h11M4 6h.01M4 12h.01M4 18h.01"/></symbol>
+<symbol id="ic-film" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3 10h18M8 5v14M16 5v14"/></symbol>
+<symbol id="ic-flask" viewBox="0 0 24 24"><path d="M9 3h6M10 3v6l-5 8a2 2 0 0 0 1.7 3h10.6a2 2 0 0 0 1.7-3l-5-8V3"/><path d="M7.5 15h9"/></symbol>
+<symbol id="ic-chart" viewBox="0 0 24 24"><path d="M4 19V5M4 19h16"/><path d="m7 15 4-5 3 3 5-7"/></symbol>
+</svg>
+<header class="topbar"><div class="topbar-in">
+  <div class="brand" aria-label="小满助手 · 训练营"><svg class="ic" aria-hidden="true"><use href="#ic-mark"/></svg><span class="brand-name">小满助手</span></div>
+  <nav class="tabs" role="tablist" aria-label="功能">
+    <button type="button" data-tab="home" class="tab on" role="tab" aria-selected="true" aria-label="战斗分析"><svg class="ic" aria-hidden="true"><use href="#ic-target"/></svg><span class="t-label">分析</span></button>
+    <button type="button" data-tab="team" class="tab" role="tab" aria-selected="false" aria-label="战绩快照"><svg class="ic" aria-hidden="true"><use href="#ic-list"/></svg><span class="t-label">战绩</span></button>
+    <button type="button" data-tab="review" class="tab" role="tab" aria-selected="false" aria-label="英雄样本库"><svg class="ic" aria-hidden="true"><use href="#ic-film"/></svg><span class="t-label">样本</span></button>
+    <button type="button" data-tab="lab" class="tab" role="tab" aria-selected="false" aria-label="校准记录"><svg class="ic" aria-hidden="true"><use href="#ic-flask"/></svg><span class="t-label">校准</span></button>
+  </nav>
+  <span class="push"></span>
+  <a class="atom-btn tint" href="Replay.html" id="replayLink" aria-label="赛后复盘"><svg class="ic" aria-hidden="true"><use href="#ic-chart"/></svg><span class="btn-label">赛后复盘</span></a>
+  <span class="ver">本地 V0.9</span>
+</div></header>
+<main>
+<div id="home">
+  <div class="page-head">
+    <h1 id="title">连招模拟</h1><span class="badge accent">姬小满 · Lv.15</span>
+    <span class="push"></span>
+    <span id="source" class="meta">手动试算 · 参数可调</span>
+    <button type="button" id="solve" aria-expanded="false" aria-controls="practice">做题</button>
+  </div>
+  <div id="practice" class="panel" hidden><div class="line" id="practiceBar"><small id="saveHint" role="status"></small></div></div>
+  <div id="layout">
+    <div class="col-main">
+      <section id="watch" class="panel" hidden>
+        <div class="panel-head"><span class="kicker">实时</span><strong id="state">连接中</strong><span id="fps"></span><span class="push"></span>
+          <button type="button" id="toggle" class="atom-btn line">切换手动</button>
+          <button type="button" id="big" class="atom-btn">全屏预览</button>
+        </div>
+        <div class="stage-wrap"><div class="stage"><img id="shot" alt=""><canvas id="marks" width="1200" height="540"></canvas><span class="tag" id="who">等待目标</span></div></div>
+        <div class="watch-info"><b id="summary"></b><span id="readout"></span><div id="brief"></div></div>
+      </section>
+      <section id="equipPanel" class="panel">
+  <div class="panel-head"><span class="kicker">装备与目标</span><span class="push"></span>
+    <button type="button" id="empty" class="atom-btn">裸装</button><button type="button" id="single" class="atom-btn">仅破军</button><button type="button" id="full" class="atom-btn">六神装</button><button type="button" id="resist" class="atom-btn">换抵抗鞋</button>
+  </div>
+  <div class="panel-body">
+    <div id="gear" class="gear-grid"></div>
+    <div class="form-grid">
+      <label class="field"><span class="f-label">名刀层数</span><input class="inp" type="number" id="stack" min="0" max="3" value="0"></label>
+      <label class="field"><span class="f-label">最大生命</span><input class="inp" type="number" id="maxhp" value="15000"></label>
+      <label class="field"><span class="f-label">物防</span><input class="inp" type="number" id="armor" value="400"></label>
+      <label class="field"><span class="f-label">伤害免疫 %</span><input class="inp" type="number" id="immune" value="0" min="0" max="100" placeholder="未知"></label>
+    </div>
+    <div class="line"><button type="button" id="autoAttr" class="atom-btn line">恢复面板识别</button><button type="button" id="dummy" class="atom-btn">重置韩信人偶</button></div>
+    <div class="hp-row">
+      <label class="field"><span class="f-label">当前生命</span><input class="inp" type="number" id="hp" value="15000"></label>
+      <label class="field"><span class="f-label">血量 %</span><span class="slider-row"><input aria-label="血量百分比" type="range" min="0.1" max="100" step=".1" id="pct" value="100"><strong id="percent"></strong></span></label>
+    </div>
+    <output id="stats"></output>
+  </div>
+</section>
+<section id="skillPanel" class="panel">
+  <div class="panel-head"><span class="kicker">技能设置</span><span class="push"></span>
+    <div class="field inline"><span class="f-label">一技能</span><select id="rank" aria-label="一技能等级"><option>6</option><option>5</option><option>4</option><option>3</option><option>2</option><option>1</option></select></div>
+    <div class="field inline"><span class="f-label">强化 11</span><select id="sample" aria-label="强化 11 样本"><option>新组 4990</option><option>异常旧组 5330</option></select></div>
+  </div>
+  <div class="panel-body">
+    <button type="button" class="col-head" data-collapse="skillsPanel" aria-expanded="false" aria-controls="skillsPanel"><svg class="ic" aria-hidden="true"><use href="#ic-chev"/></svg><span>自定义连招与逐段明细</span></button>
+    <div class="collapse" id="skillsPanel"><div class="cin"><div class="cin-inner">
+      <div id="keys"></div>
+      <div class="seq-row">
+        <label class="field"><span class="f-label">命中顺序</span><input class="inp" id="seq" value="11 12 21"></label>
+        <button type="button" id="undo" class="atom-btn line">撤回</button><button type="button" id="clear" class="atom-btn">清空</button>
+      </div>
+      <div class="note-line">点技能追加，星号表示手动指定强化。11 按中心命中，12 含顶膝。仅模拟已命中的伤害，不判断力劲、强化触发或连招是否可行。</div>
+      <output id="result"></output>
+      <div class="hpbar"><div id="left"></div><div id="lost"></div></div>
+      <div class="bar-legend"><span><i class="l"></i>剩余生命</span><span><i class="o"></i>本次扣血</span><span class="meta">整条为最大生命</span></div>
+      <div class="tablewrap"><table><thead><tr><th>命中</th><th>减伤后伤害</th><th>剩余生命</th><th>破军</th></tr></thead><tbody id="hits"></tbody></table></div>
+      <div id="notes" class="note-line"></div>
+    </div></div></div>
+  </div>
+</section>
+    </div>
+    <aside>
+      <section id="suggest" class="panel">
+        <div class="panel-head"><span class="kicker">连招推荐</span><span class="badge">按当前血量</span><span class="push"></span>
+          <div class="picker end">
+            <button type="button" class="atom-btn icon-btn" aria-label="推荐说明" aria-haspopup="true"><svg class="ic" aria-hidden="true"><use href="#ic-info"/></svg></button>
+            <div class="picker-pop info" role="note"><div class="note-line">按拳劲、腿劲各两格估算，未读取实际技能储备。11 按中心命中，12 含顶膝。* 为强化，需在 3 秒内切换组合技。未计护盾与额外减伤。</div></div>
+          </div>
+        </div>
+        <div class="panel-body"><strong id="best"></strong><div id="choices"></div><div id="assume" class="note"></div></div>
+      </section>
+    </aside>
+  </div>
+</div>
+<div id="team" hidden>
+  <div class="page-head"><h1>战绩快照</h1><span class="meta">10 对 10 布局</span><span class="push"></span>
+    <div class="picker end">
+      <button type="button" class="atom-btn icon-btn" aria-label="战绩说明" aria-haspopup="true"><svg class="ic" aria-hidden="true"><use href="#ic-info"/></svg></button>
+      <div class="picker-pop info" role="note"><div class="note-line">每次重新开局请清空旧数据。按面板行号记录，阵容排序可能变化，快照不会自动套用到场上英雄。</div></div>
+    </div>
+  </div>
+  <section id="scorebox" class="panel" hidden>
+  <div class="panel-head"><span class="kicker">双方属性与出装</span><span class="push"></span><button type="button" id="forget" class="atom-btn line">清空本局</button></div>
+  <div class="panel-body">
+    <label class="switch"><input style="width:auto" id="sync" type="checkbox" checked><span class="track"></span><span class="lbl">自动同步六件装备</span></label>
+    <div class="status-grid"><div id="gs">等待装备页</div><div id="ss">等待属性页</div></div>
+    <button type="button" class="col-head" data-collapse="rosterPanel" aria-expanded="false" aria-controls="rosterPanel"><svg class="ic" aria-hidden="true"><use href="#ic-chev"/></svg><span>查看双方生命、物攻、物防、法防</span></button>
+    <div class="collapse" id="rosterPanel"><div class="cin"><div class="tablewrap"><table><thead><tr><th>英雄 / 面板行</th><th>生命</th><th>物攻</th><th>物防</th><th>法防</th></tr></thead><tbody id="roster"></tbody></table></div></div></div>
+  </div>
+</section><div id="offline"></div>
+</div>
+<div id="review" hidden>
+  <div class="page-head"><h1>英雄样本库</h1><span class="badge" id="count"></span><span class="push"></span><button type="button" class="atom-btn line" id="exportLabels">导出标注</button></div>
+  <section class="panel"><div class="panel-head"><span class="kicker">目标头像与画面配对</span><span class="push"></span><small id="help" class="meta"></small></div>
+    <div class="panel-body"><div id="filters"></div><div class="review-filters"><select id="which" aria-label="筛选英雄"></select></div></div>
+  </section>
+  <div id="quiz"></div><div id="library"></div>
+</div>
+<div id="lab" hidden>
+  <div class="page-head"><h1>校准记录</h1><span class="meta">历史人偶实测与伤害公式</span></div>
+  <div class="lab-grid">
+  <section class="panel">
+    <div class="panel-head"><span class="kicker">计算依据</span><span class="meta">误差范围</span></div>
+    <div class="panel-body">
+      <button type="button" class="col-head" data-collapse="basisPanel" aria-expanded="false" aria-controls="basisPanel"><svg class="ic" aria-hidden="true"><use href="#ic-chev"/></svg><span>展开公式与假设</span></button>
+      <div class="collapse" id="basisPanel"><div class="cin"><div class="cin-inner">
+        <div class="note-line">英雄 15 级，一技能等级可选，其余满级、铭文物攻 45 / 物穿 100 / 移速 10%。以裸装人偶实测反推起点，防御倍率假设为 602 ÷ (602 + 有效物防)，先减固定穿透再算百分比，最低物防 0。暗影战斧按 180，碎星锤按 30%，名刀每层按自身物攻 +5%。</div>
+        <div class="note-line">普通 11 按整组实测加上中心劈击的增量，物攻系数 1.875、最大生命差系数 0.15。12 四段均分，合计物攻系数 2.8。22 为 1.5，强化 22 为 1.875，大招为 1。21、强化 21 和强化 12 的物攻收益按两轮实测拟合。21 暂按已损生命的 15%，强化暂乘 1.25。超过 150 装备物攻属于外推。</div>
+        <div class="note-line">破军按每段命中前严格低于半血触发。11 内部未拆段，跨半血可能低估。强化 11 含自带普攻，只能回放满血人偶数据。破军新旧两次结果相差 340，原样分开保留。未计护盾、其他增减伤及游戏逐段取整。下方实测表可编辑导出，不改变模拟器内置基准。</div>
+      </div></div></div>
+    </div>
+  </section>
+  <section class="panel">
+    <div class="panel-head"><span class="kicker">裸装 → 仅破军</span><span class="meta">韩信人偶 · 满血 15000 · 物防 400</span></div>
+    <div class="panel-body">
+      <div class="note-line">两轮强化11命中位置相同，均含自带普攻，该段伤害待单独测量，12 两组均含顶膝。抓取 362 暂按原表强化列。两轮铭文均为物攻 +45、物穿 +100、移速 +10%。破军普攻与本次强化普攻均为 363，缺裸装对照。3841、677 暂按普通 11、21。每行独立重置，若被动已触发或命中段数改变，请勿用该行拟合。</div>
+      <div class="form-grid">
+        <label class="field"><span class="f-label">实测物攻差</span><input class="inp" id="delta" type="number" min="1" value="150"></label>
+        <label class="field"><span class="f-label">铭文等固定物穿</span><input class="inp" id="pen" type="number" min="0" value="100"></label>
+      </div>
+      <div class="tablewrap"><table><thead><tr><th>技能</th><th>裸装</th><th>破军实测</th><th>伤害差</th><th>每点物攻收益</th><th>反推减伤前系数</th></tr></thead><tbody id="rows"></tbody></table></div>
+      <div class="note-line">物穿未知时只算实测收益。反推值假定纯物理伤害、无其他增减伤，代表整组命中。两点只能拟合，仍需独立样本验证。</div>
+      <div class="line"><button type="button" id="save" class="atom-btn tint">导出对照 CSV</button><span id="status"></span></div>
+    </div>
+  </section>
+</div>
+<div class="lab-links"><a href="https://zl.hay7.cn/hero/564">技能资料</a><a href="https://pvp.qq.com/web201605/js/item.json">装备表</a><a href="https://www.ppsport.com/360news/news/2307660.html">防御机制参考</a></div>
+</div>
+</main>
+<script>/* Zero-business UI base for Jixiaoman.html: anchored popovers, sheet pickers, smooth collapses. */
+window.UI=(()=>{
+ let current=null
+ function openOverlay(o){if(current&&current!==o)current.close();current=o}
+ function dropOverlay(o){if(current===o)current=null}
+ document.addEventListener('pointerdown',e=>{if(current&&!current.contains(e.target))current.close()},true)
+ document.addEventListener('keydown',e=>{if(e.key!=='Escape'||!current)return;e.preventDefault();e.stopImmediatePropagation();current.close()},true)
+
+ function popover(el){
+  if(el._pop)return el._pop
+  const trig=el.querySelector(':scope > button')
+  const pop=el.querySelector(':scope > .picker-pop')
+  if(!trig||!pop)return null
+  pop.inert=true
+  const api={
+   contains:n=>el.contains(n),
+   close(){el.classList.remove('open');trig.setAttribute('aria-expanded','false');pop.inert=true;dropOverlay(api)}
+  }
+  trig.setAttribute('aria-expanded','false')
+  trig.addEventListener('click',()=>{
+   if(el.classList.contains('open')){api.close();return}
+   openOverlay(api);el.classList.add('open');trig.setAttribute('aria-expanded','true');pop.inert=false
+  })
+  el._pop=api;return api
+ }
+ function initPopovers(root){root.querySelectorAll('.picker').forEach(el=>{if(!el._pop&&!el._selectPicker)popover(el)})}
+
+ let sheetEl=null,sheetBody=null,sheetTitle=null,sheetApi=null
+ function ensureSheet(){
+  if(sheetEl)return
+  sheetEl=document.createElement('div');sheetEl.className='sheet';sheetEl.setAttribute('role','dialog');sheetEl.setAttribute('aria-modal','true')
+  sheetEl.innerHTML='<div class="sheet-bg"></div><div class="sheet-panel"><div class="sheet-head"><span class="sheet-title"></span><button type="button" class="atom-btn icon-btn" aria-label="关闭"><svg class="ic" aria-hidden="true"><use href="#ic-x"/></svg></button></div><div class="sheet-body"></div></div>'
+  document.body.append(sheetEl)
+  sheetBody=sheetEl.querySelector('.sheet-body');sheetTitle=sheetEl.querySelector('.sheet-title')
+  sheetEl.querySelector('.sheet-head button').addEventListener('click',()=>closeSheet())
+  sheetEl.querySelector('.sheet-bg').addEventListener('click',()=>closeSheet())
+  sheetApi={contains:n=>sheetEl.contains(n),close(){closeSheet()}}
+  sheetEl.inert=true
+ }
+ function openSheet(title,options,value,onPick){
+  ensureSheet();sheetTitle.textContent=title||'选择';sheetBody.replaceChildren()
+  for(const o of options){
+   const b=document.createElement('button');b.type='button';b.className='pick-opt'+(o.value===value?' on':'')
+   b.setAttribute('role','option');b.setAttribute('aria-selected',String(o.value===value))
+   const s=document.createElement('span');s.textContent=o.label||'—';b.append(s)
+   if(o.value===value)b.insertAdjacentHTML('beforeend','<svg class="ic" aria-hidden="true"><use href="#ic-check"/></svg>')
+   b.addEventListener('click',()=>{onPick(o.value);closeSheet()})
+   sheetBody.append(b)
+  }
+  sheetEl.inert=false
+  requestAnimationFrame(()=>sheetEl.classList.add('open'))
+  openOverlay(sheetApi)
+ }
+ function closeSheet(){
+  if(!sheetEl)return
+  sheetEl.classList.remove('open');sheetEl.inert=true;dropOverlay(sheetApi)
+ }
+
+ const pickers=[]
+ function enhanceSelect(sel,opts={}){
+  if(sel._picker)return sel._picker
+  const wrap=document.createElement('div');wrap.className='picker'+(opts.className?' '+opts.className:'');wrap._selectPicker=true
+  sel.parentNode.insertBefore(wrap,sel);wrap.append(sel)
+  sel.classList.add('native-select');sel.tabIndex=-1
+  const trig=document.createElement('button');trig.type='button';trig.className='picker-trigger'
+  trig.setAttribute('aria-haspopup','listbox')
+  const aria=sel.getAttribute('aria-label')||opts.label;if(aria)trig.setAttribute('aria-label',aria)
+  trig.innerHTML=(opts.icon?'<svg class="ic" aria-hidden="true"><use href="#'+opts.icon+'"/></svg>':'')+'<span class="picker-label"></span>'+(opts.hideChev?'':'<svg class="ic chev" aria-hidden="true"><use href="#ic-cdown"/></svg>')
+  const pop=document.createElement('div');pop.className='picker-pop';pop.setAttribute('role','listbox');pop.inert=true
+  wrap.append(trig,pop)
+  const api={wrap,trig,pop,sel,sync}
+  api.contains=n=>wrap.contains(n)
+  api.close=()=>closePop()
+  sel._picker=api;pickers.push(api)
+  function readOptions(){return [...sel.options].map(o=>({value:o.value,label:o.textContent}))}
+  function sync(){
+   const o=sel.options[sel.selectedIndex]
+   trig.querySelector('.picker-label').textContent=o?o.textContent:''
+   trig.disabled=sel.disabled
+  }
+  function closePop(){wrap.classList.remove('open');trig.setAttribute('aria-expanded','false');pop.inert=true;dropOverlay(api)}
+  function pick(v){
+   if(sel.value!==v){sel.value=v;sel.dispatchEvent(new Event('change',{bubbles:true}))}
+   sync()
+  }
+  function openPop(){
+   if(sel.disabled)return
+   if(typeof opts.beforeOpen==='function')opts.beforeOpen()
+   pop.replaceChildren()
+   for(const o of readOptions()){
+    const b=document.createElement('button');b.type='button';b.className='pick-opt'+(o.value===sel.value?' on':'')
+    b.setAttribute('role','option');b.setAttribute('aria-selected',String(o.value===sel.value))
+    const lbl=document.createElement('span');lbl.textContent=o.label;b.append(lbl)
+    if(o.value===sel.value)b.insertAdjacentHTML('beforeend','<svg class="ic" aria-hidden="true"><use href="#ic-check"/></svg>')
+    b.addEventListener('click',()=>{pick(o.value);closePop()})
+    pop.append(b)
+   }
+   pop.inert=false;wrap.classList.add('open');trig.setAttribute('aria-expanded','true');openOverlay(api)
+  }
+  trig.addEventListener('click',()=>{
+   if(wrap.classList.contains('open')){closePop();return}
+   if(typeof opts.beforeOpen==='function')opts.beforeOpen()
+   const n=sel.options.length
+   if(opts.mode==='sheet'||(opts.mode!=='pop'&&n>6)){
+    closePop();openSheet(opts.sheetTitle||opts.label||aria||'选择',readOptions(),sel.value,pick)
+   }else openPop()
+  })
+  sel.addEventListener('change',sync)
+  sync();return api
+ }
+ function sync(sel){if(sel&&sel._picker)sel._picker.sync()}
+ function syncAll(){pickers.forEach(p=>p.sync())}
+
+ function bindCollapse(btn,panel){
+  if(!btn||!panel)return
+  btn.addEventListener('click',()=>{
+   const open=!panel.classList.contains('open')
+   panel.classList.toggle('open',open);btn.setAttribute('aria-expanded',String(open))
+  })
+ }
+ function init(){
+  initPopovers(document)
+  document.querySelectorAll('[data-collapse]').forEach(btn=>bindCollapse(btn,document.getElementById(btn.dataset.collapse)))
+  for(const [id,opts] of [['rank',{mode:'pop',label:'一技能等级'}],['sample',{mode:'pop',label:'强化 11 样本'}],['which',{mode:'pop',label:'筛选英雄'}]]){
+   const s=document.getElementById(id);if(s)enhanceSelect(s,opts)
+  }
+ }
+ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',init);else init()
+ return {popover,initPopovers,enhanceSelect,sync,syncAll,bindCollapse}
+})()
+</script><script>
+const ad={"暗影战斧": 80, "冷静之靴": 0, "强者破军": 150, "纯净苍穹": 80, "碎星锤": 90, "名刀·司命": 75, "抵抗之靴": 0, "陨星": 35, "日冕": 35, "风暴巨剑": 75, "荆棘护手": 35, "迅捷长矛": 35, "精钢锻刀": 0, "铁剑": 20, "元流结晶": 0, "红玛瑙": 0, "布甲": 0, "附魔之羽": 0, "匕首": 0, "神速之靴": 0}, base=[["1抓取 · 强化", 362], ["11", 3653], ["11 · 强化", 4655], ["12", 1168], ["12 · 强化", 1825], ["21", 556], ["21 · 强化", 709], ["22", 654], ["22 · 强化", 816], ["大招", 463]]
+function rate(armor,flat,pct=0){return 602/(602+Math.max(0,armor-flat)*(1-pct))}
+function fit(a,b,d,p){if(!b||d<=0)return ['—','—','—'];let k=(b-a)/d;return [b-a,k.toFixed(3),p===''?'待填物穿':(k/rate(400,+p)).toFixed(3)]}
+function run(items,stack,M,h,armor,seq,scenario){
+ const has=n=>items.includes(n), A=items.reduce((t,n)=>t+ad[n],0)+(has('名刀·司命')?3.75*stack:0)
+ const flat=100+(has('暗影战斧')?180:0),pct=has('碎星锤')?.3:0
+ const immune=scenario??+$('immune').value
+ if(!(immune>=0&&immune<=100))throw Error('伤害免疫需在 0 至 100 之间')
+ const f=(1-immune/100)*rate(armor,flat,pct), ref=rate(400,100), log=[], notes=new Set()
+ let potential=0; const start=h
+ if(A>150)notes.add('当前物攻超出两组实验范围，结果为外推。')
+ for(const key of seq){
+  if(!h)break
+  const plus=key.endsWith('*'), n=key.replace(/\*$/,''), id=n+(plus?' · 强化':'')
+  const rank=+$('rank').value-1; const b=n==='1'?442:base.find(x=>x[0]===id)?.[1]
+  if(!b||!['1','11','12','21','22','大招'].includes(n))throw Error('请使用上方技能按钮，或用空格分隔技能。')
+  let raw=b/ref, count=1
+  if(n==='1'){
+   raw=[276,309,342,376,409,442][rank]/ref+.8*(A-150)
+   notes.add('抓取按破军样本折算。11 已是整组记录，勿重复加入抓取。')
+  }else if(key==='11*'){
+   if((!A||$('sample').selectedIndex)&&rank!==5)throw Error('该组只测过满级。')
+   if(M!==15000||h!==M||armor!==400||!(items.length===0||(items.length===1&&has('强者破军'))))throw Error('强化 11 仅支持满血韩信人偶、裸装或仅破军，且需放在首段。')
+   raw=(A?($('sample').selectedIndex?5330:4540+rank*90):4655)/ref;notes.add('强化 11 为实测回放，含自带普攻。')
+  }else if(n==='11'){
+   if(rank<5)raw=([2081,2439,2793,3145,3495][rank]/ref)-1.875*150;raw+=1.875*A+.15*(M-15000);notes.add('11 按整组结算，最大生命加成待跨目标验证。')
+  }else if(n==='12'){if(rank!==5)throw Error('12 目前只支持满级，先选一技能 6 级。')
+   raw+=plus?435*A/150/ref:2.8*A;count=4
+   if(plus)notes.add('强化 12 采用实测拟合，四段按等额估算。')
+  }else if(n==='21'){if(rank!==5)throw Error('21 暂限满级组合。')
+   raw+=(plus?155:121)*A/150/ref+.15*(M-h)*(plus?1.25:1)
+   notes.add('普通 21 已有连续六次样本，强化部分仍为估算。')
+  }else raw+=A*(n==='大招'?1:plus?1.875:1.5)
+  for(let j=1;j<=count&&h>0;j++){
+   const boost=has('强者破军')&&h<M/2,hit=raw*f*(boost?1.3:1)/count
+   potential+=hit
+   h=Math.max(0,h-hit)
+   log.push([key+(count>1?' · '+j:''),hit.toFixed(1),h.toFixed(1),boost?'触发':'—'])
+  }
+ }
+ return {A,flat,pct,h,start,log,notes,potential}
+}
+// UI
+const $=s=>document.getElementById(s)
+$('rows').innerHTML=base.map(([n,a],i)=>'<tr><td>'+n+'</td><td>'+a+'</td><td><input type="number" min="1" aria-label="'+n+'" id="b'+i+'"></td><td></td><td></td><td></td></tr>').join('')
+$('gear').innerHTML=Array.from({length:6},()=>'<select><option value="">空位</option>'+Object.keys(ad).map(n=>'<option>'+n+'</option>').join('')+'</select>').join('')
+const observed={"11": 3841, "11 · 强化": 4990, "12": 1448, "12 · 强化": 2260, "21": 677, "21 · 强化": 864, "22": 804, "22 · 强化": 1004, "大招": 563}
+base.forEach(([n],i)=>{if(n in observed)$('b'+i).value=observed[n]})
+const slots=[...document.querySelectorAll('#gear select')]
+if(window.UI)slots.forEach((s,i)=>UI.enhanceSelect(s,{mode:'sheet',label:'装备 '+(i+1),sheetTitle:'装备 '+(i+1)}))
+function preset(list){slots.forEach((s,i)=>s.value=list[i]||'');update()}
+$('single').onclick=()=>preset(['强者破军'])
+$('empty').onclick=()=>preset([])
+$('full').onclick=()=>preset(Object.keys(ad).slice(0,6))
+function advise(items,k,M,h,a,baseOnly){
+ const uncertain=$('immune').value===''
+ const prefix=baseOnly?'装备未知 · 15 级裸装试算　':''
+
+ const paths=$('rank').value==='6'?['11','12','21','22','11 22*','12 21*','21 12*']:['11','22','11 22*']
+ const options=[]
+ for(const path of paths){
+  const seq=path.split(' ')
+  const r=run(items,k,M,h,a,seq,uncertain?10:undefined);const alt=uncertain?run(items,k,M,h,a,seq,0):r
+  if(seq.length>1 && !r.log.some(row=>row[0].startsWith(seq[1])))continue
+  options.push({path:seq.join(' → '),steps:seq.length,r,alt,kill:r.h===0,
+    pct:Math.min(99.9,Math.round((h-r.h)/h*1000)/10)})
+ }
+ options.sort((x,y)=>Number(y.kill)-Number(x.kill)||(x.kill?x.steps-y.steps:0)||y.r.potential-x.r.potential)
+ const b=options[0]
+ $('best').textContent=prefix+(b.kill?(baseOnly||uncertain?'试算可覆盖 · ':'预计可击杀 · ')+b.path:(uncertain?'按 10% 免疫 · ':'未达斩杀线 · ')+b.path+' 预计打掉 '+b.pct+'% 现有血量')
+ $('assume').textContent=($('immune').value===''?'免疫未知，比较 10% 和 0% 两种情况，按 10% 排序。':'已计入免疫 '+$('immune').value+'%。')+(b.r.A>150?'装备物攻已超出校准范围。':'')+($('rank').value!=='6'?'12、21 暂无该技能等级的校准。':'')+'强化 11 仅有人偶数据，暂不参评。'
+ for(const o of options){
+   const card=document.createElement('div')
+   card.className='pick'+(o.kill?' kill':'')
+   const status=o.kill?(baseOnly||uncertain?'试算覆盖':'预计击杀'):uncertain?(o.pct+'–'+((1-o.alt.h/h)*100).toFixed(1)+'%'):o.pct+'%'
+   card.innerHTML='<em>'+status+'</em><b>'+o.path+'</b><i style="width:'+(o.kill?100:o.pct)+'%"></i><div>扣血 '+(Math.round(h)-Math.ceil(o.r.h))+' · 剩余 '+Math.ceil(o.r.h)+'</div>'
+   if(uncertain)card.querySelector('div').textContent='剩余 '+Math.ceil(o.r.h)+' / '+Math.ceil(o.alt.h)+'（10% / 0%）';$('choices').append(card)
+   if(o.steps===1){const tag=document.createElement('span');tag.textContent=o.path+' '+status;if(o.kill)tag.style.color='#63e3c7';$('brief').append(tag)}
+ }
+}
+function update(){
+ $('choices').replaceChildren();$('brief').replaceChildren();$('best').textContent='';$('assume').textContent=''
+ if(window.UI)UI.syncAll()
+ updateValues()
+ if(!$('best').textContent)$('best').textContent=$('result').textContent
+ if(active)$('readout').textContent='15 级 · '+$('best').textContent
+}
+function updateValues(){
+ let p=$('pen').value,d=+$('delta').value
+ base.forEach((r,i)=>fit(r[1],+$('b'+i).value,d,p).forEach((v,j)=>$('rows').rows[i].cells[3+j].textContent=v))
+ $('hits').replaceChildren();$('stats').textContent=$('notes').textContent=$('percent').textContent=''
+ $('left').style.width=$('lost').style.width='0%'
+ if(active&&automatic&&reading&&!reading.panel){$('result').textContent='等待锁定目标的血量和物防';return}
+ const baseOnly=active&&$('sync').checked&&(!gearOK||Date.now()-gtime>60000)
+ if(active&&!reading){$('result').textContent='等待有效目标';return}
+ try{
+ let M=+$('maxhp').value,h=+$('hp').value,a=+$('armor').value,k=+$('stack').value
+ if(!(M>=h&&h>0&&a>=0&&$('armor').value&&Number.isInteger(k)&&k>=0&&k<=3))throw Error('请检查生命值、物防和名刀层数。')
+ $('pct').value=h/M*100;$('percent').textContent=(h/M*100).toFixed(1)+'%'
+ advise(baseOnly?[]:slots.map(s=>s.value).filter(Boolean),k,M,h,a,baseOnly);if(baseOnly){$('result').textContent='装备未知，仅显示 15 级裸装参考';return}
+ const r=run(slots.map(s=>s.value).filter(Boolean),k,M,h,a,$('seq').value.trim().split(/\s+/).filter(Boolean),$('immune').value===''?10:undefined)
+ $('stats').textContent='装备物攻 +'+r.A+'　固定物穿 '+r.flat+'　百分比物穿 '+r.pct*100+'%'
+ $('result').textContent=($('immune').value===''?'假设免疫 10% · ':'')+'预计扣血 '+(h-r.h).toFixed(1)+'　'+(r.h?'剩余 '+r.h.toFixed(1):'预计击杀，停止结算')
+ $('left').style.width=r.h/M*100+'%';$('lost').style.width=(h-r.h)/M*100+'%'
+ for(const row of r.log){const tr=$('hits').insertRow();for(const v of row)tr.insertCell().textContent=v}
+ $('notes').textContent=[...r.notes].join(' ')
+ }catch(e){$('result').textContent=e.message}
+}
+for(const n of ['1','11','12','21','22','大招','11*','12*','21*','22*']){
+ const b=document.createElement('button');b.textContent=n;b.onclick=()=>{$('seq').value=($('seq').value+' '+n).trim();update()};$('keys').append(b)
+}
+$('undo').onclick=()=>{$('seq').value=$('seq').value.trim().split(/\s+/).slice(0,-1).join(' ');update()}
+$('clear').onclick=()=>{$('seq').value='';update()}
+$('resist').onclick=()=>{slots[1].value='抵抗之靴';update()}
+$('dummy').onclick=()=>{automatic=false;$('immune').value=0;$('maxhp').value=$('hp').value=15000;$('armor').value=400;update()}
+document.oninput=e=>{
+ if(['maxhp','pct'].includes(e.target.id))$('hp').value=Math.round(+$('maxhp').value*+$('pct').value/100)
+ update()
+}
+$('save').onclick=()=>{
+ const lines=[['技能','裸装','破军','差值','实测收益','反推系数','物攻差','固定穿透'],...base.map(([n,a],i)=>[n,a,$('b'+i).value,...Array.from($('rows').rows[i].cells).slice(3).map(c=>c.textContent),$('delta').value,$('pen').value])]
+ const link=document.createElement('a');link.href=URL.createObjectURL(new Blob(['\ufeff'+lines.map(r=>r.join(',')).join('\r\n')],{type:'text/csv'}));link.download='姬小满破军对照.csv';link.click();$('status').textContent='已生成文件，关闭页面前请保存数据';setTimeout(()=>URL.revokeObjectURL(link.href),2000)
+}
+let automatic=true,missing=0
+let active=false, enemies=[],lock=null,reading=null,manual=false
+const distance=(a,b)=>Math.hypot(a.x-b.x,a.y-b.y)
+function refresh(){
+ if(!active)return
+ const info=reading?.panel
+ if(automatic){
+  $('maxhp').value=info?.mx??''
+  $('armor').value=info?.armor??''
+  const matches=info&&Date.now()-stime<30000?defense.filter(v=>v.row[0]===info.mx&&v.row[2]===info.armor&&(!v.name||!reading.hero||v.name===reading.hero)):[]
+  $('immune').value=matches.length===1?matches[0].row[4]??'':''
+ }
+ const known=reading&&+$('maxhp').value>0&&$('armor').value!==''
+ $('hp').value=known?(automatic?info.hp:Math.round(reading.p*+$('maxhp').value)):''
+ $('pct').value=reading?reading.p*100:0
+ $('percent').textContent=reading?Math.round(reading.p*100)+'%':''
+ update()
+ $('who').textContent=reading?.hero?'头像匹配 · '+reading.hero:reading?'身份待确认':'等待目标'
+ $('summary').textContent=reading?'敌方约 '+Math.round(reading.p*100)+'% · '+(known?(automatic?'目标栏读数 ':'手动属性 ')+$('hp').value+' / '+$('maxhp').value+'　物防 '+$('armor').value:'最大生命、物防未知'):'暂停预测'
+}
+$('autoAttr').onclick=()=>{automatic=true;refresh()}
+for(const id of ['maxhp','armor','immune'])$(id).addEventListener('input',()=>{automatic=false})
+let defense=[];let gs='',ss='',gtime=0,stime=0,gearOK=false
+function renderTime(){
+ for(const [id,txt,time] of [['gs',gs,gtime],['ss',ss,stime]]){
+  const sec=Math.floor((Date.now()-time)/1000)
+  $(id).textContent=time?txt+' · '+sec+' 秒前'+(sec>60?'（可能过期）':''):id==='gs'?'等待装备页':'等待属性页'
+ }
+}
+let blockedBoard=false
+function scoreboard(d){
+ if(blockedBoard){
+  if(!d)blockedBoard=false
+  return
+ }
+ if(!d)return
+ if(d.kind==='gear'){
+  gtime=Date.now()
+  gearOK=!d.slots.includes('?')
+  gs='我方第 '+(d.me+1)+' 行　'+d.slots.map(v=>v||'空').join(' / ')+(gearOK?($('sync').checked?' · 已同步':' · 仅预览'):' · 未识别完整，请手动设置')
+  if(gearOK&&$('sync').checked&&slots.some((s,i)=>s.value!==d.slots[i])) preset(d.slots)
+ }else{
+  stime=Date.now();defense=d.table.slice(10).map((row,i)=>({row,name:d.names?.[10+i]}))
+  ss='自己　'+d.table[d.me].map((v,i)=>['生命','物攻','物防','法防','免疫 %'][i]+' '+(v??'—')).join('　')
+  $('roster').replaceChildren()
+  d.table.forEach((row,i)=>{
+    let tr=$('roster').insertRow()
+    if(i===d.me)tr.style.color='#63e3c7'
+    for(const v of [(i<10?'我方':'敌方')+(i%10+1)+'　'+(d.names?.[i]||'待识别')+(i===d.me?' · 自己':''),...row.map((v,j)=>j===4&&v!=null?v+'%':v)])tr.insertCell().textContent=v??'—'
+  })
+ }
+ renderTime()
+}
+$('forget').onclick=()=>{defense=[];blockedBoard=true;gtime=stime=0;gearOK=false;$('roster').replaceChildren();$('sync').checked=true;automatic=true;lock=reading=null;renderTime();preset([])}
+for(const el of [...slots,...['empty','single','full','resist'].map($)])el.addEventListener(el.tagName==='SELECT'?'input':'click',()=>{$('sync').checked=false;update()})
+$('sync').onchange=()=>{gearOK=false;update()}
+setInterval(()=>{renderTime();if(active&&gtime&&Date.now()-gtime>60000)refresh()},1000)
+
+function receive(data){
+ scoreboard(data.board)
+ enemies=data.enemies||[]
+ $('shot').style.visibility=data.stamp?'visible':'hidden'
+ if(data.stamp && !$('shot').getAttribute('src'))$('shot').src='stream'
+ const ctx=$('marks').getContext('2d')
+ ctx.clearRect(0,0,1200,540)
+ if(data.stamp && data.stamp!==lastStamp){samples++;lastStamp=data.stamp}
+ if(performance.now()-since>=1000){
+  $('fps').textContent=data.stamp?'传输 '+data.fps+' FPS · 识别 '+Math.round(samples*1000/(performance.now()-since))+' Hz':''
+  samples=0;since=performance.now()
+ }
+ reading=null
+ if(lock){
+  const near=enemies.filter(e=>distance(e,lock)<85).sort((a,b)=>distance(a,lock)-distance(b,lock))
+  if(near.length===1||near.length>1&&distance(near[1],lock)-distance(near[0],lock)>32)reading=near[0]
+  else manual=true
+ }else if(!manual)reading=enemies.find(e=>e.panel)||(enemies.length===1?enemies[0]:null)
+ if(reading){lock=reading;missing=0}
+ else if(lock){
+  if(!missing)missing=performance.now()
+  if(performance.now()-missing>650){lock=null;manual=false;automatic=true}
+ }
+ for(const e of enemies){
+  ctx.strokeStyle=e===reading?'#59ffe3':'#ff7959';ctx.lineWidth=3;ctx.strokeRect(e.x-64,e.y-16,128,32)
+  ctx.fillStyle=ctx.strokeStyle;ctx.font='bold 19px Arial';ctx.fillText(Math.round(e.p*100)+'%',e.x+68,e.y+6)
+ }
+ $('state').textContent=!data.stamp?'请恢复 iQOO-Live 横屏窗口':reading?'实时估算':enemies.length?'请点击目标红条':'等待清晰血条'
+ refresh()
+}
+$('shot').onclick=e=>{
+ if(!active||!enemies.length)return
+ const pt={x:e.offsetX*1200/e.target.clientWidth,y:e.offsetY*540/e.target.clientHeight}
+ const pick=enemies.find(v=>Math.abs(v.x-pt.x)<66&&Math.abs(v.y-pt.y)<20)
+ if(pick){if(!lock||distance(lock,pick)>65)automatic=true;manual=false;reading=lock=pick;$('state').textContent='已选中';refresh()}
+}
+let lastStamp=0,samples=0,since=performance.now()
+$('shot').onerror=()=>{if(active)$('shot').removeAttribute('src')}
+async function poll(){
+ const start=performance.now()
+ if(active){
+ try{const data=await (await fetch('frame',{signal:AbortSignal.timeout(550)})).json();if(active)receive(data)}
+ catch{if(active)receive({})}
+ }
+ setTimeout(poll,active?Math.max(8,42-(performance.now()-start)):250)
+}
+function mode(){
+ active=!active;manual=false;lock=reading=null
+ $('hp').disabled=$('pct').disabled=active
+ $('toggle').textContent=active?'切换手动':'恢复投屏'
+ $('marks').hidden=!active;document.querySelector('.stage').hidden=!active;$('who').textContent='等待目标'
+ if(active){automatic=true;receive({})}
+ else{$('state').textContent='手动输入';$('shot').removeAttribute('src');$('summary').textContent=$('readout').textContent='';$('hp').value=$('maxhp').value;update()}
+}
+$('toggle').onclick=mode
+$('big').onclick=()=>document.fullscreenElement?document.exitFullscreen():$('watch').requestFullscreen()
+document.onfullscreenchange=()=>{$('big').textContent=document.fullscreenElement?'退出全屏':'全屏预览'}
+if(location.hash!=='#review'&&location.hostname==='127.0.0.1'&&/^\/[a-f0-9]{36}\/$/.test(location.pathname)){
+ $('scorebox').hidden=false;$('watch').hidden=false;mode();poll()
+ document.addEventListener('input',refresh)
+ document.addEventListener('click',refresh)
+}
+
+if(active)preset([]);else $('single').click()
+const localService=location.hostname==='127.0.0.1'&&/^\/[a-f0-9]{36}\/(Jixiaoman\.html)?$/.test(location.pathname)
+const special=['机甲','心魔六耳','其他非英雄']
+let dataset=null,filter='all'
+const pickerNode=id=>$(id)?._picker?.wrap||$(id)
+function changeTab(id){
+ for(const b of document.querySelectorAll('nav button')){
+  $(b.dataset.tab).hidden=b.dataset.tab!==id
+  b.classList.toggle('on',b.dataset.tab===id)
+  b.setAttribute('aria-selected',String(b.dataset.tab===id))
+ }
+ if(id==='review'){
+  $('library').before($('quiz'));pickerNode('which').before(...[pickerNode('matchSelect')].filter(Boolean));loadLibrary()
+ }else if(id==='home'&&!$('practice').hidden)mountQuiz()
+}
+for(const b of document.querySelectorAll('nav button'))b.onclick=()=>changeTab(b.dataset.tab)
+function mountQuiz(){
+ $('practice').append($('quiz'))
+ if($('matchSelect'))$('practiceBar').prepend(pickerNode('matchSelect'))
+}
+$('solve').onclick=()=>{
+ const open=$('practice').hidden
+ $('practice').hidden=!open
+ $('solve').textContent=open?'收起答题':'做题'
+ $('solve').setAttribute('aria-expanded',String(open))
+ if(open){mountQuiz();if(dataset)render();else loadLibrary()}
+}
+const storageName='xiaoman:answers:v1'
+function statusText(msg){
+ $('saveHint').textContent=msg;$('help').textContent=msg
+}
+async function persist(keys,label,expected){
+ if(localService){
+  const res=await fetch('label',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({key:keys,label,expected})})
+  if(!res.ok)throw Error()
+  const guesses=await res.json().catch(()=>null)
+  if(guesses)for(const row of dataset.rows)row.guess=guesses[row.key]
+ }else{
+  const d=JSON.parse(localStorage.getItem(storageName)||'{}')
+  for(const key of keys){
+   const row=embedded.rows.find(v=>v.key===key)
+   if((d[key]??row.label)!==expected)throw Error()
+   d[key]=label
+  }
+  localStorage.setItem(storageName,JSON.stringify(d))
+ }
+ for(const row of dataset.rows)if(keys.includes(row.key))row.label=label
+}
+async function loadLibrary(){
+ try{
+ $('quiz').replaceChildren();statusText('正在加载题目…')
+ dataset=localService?await (await fetch('library')).json():structuredClone(embedded)
+ if(!localService){
+  const answers=JSON.parse(localStorage.getItem(storageName)||'{}')
+  for(const r of dataset.rows)r.label=answers[r.key]??r.label
+ }
+ if(!$('matchSelect')){
+  const sel=document.createElement('select');sel.id='matchSelect';sel.setAttribute('aria-label','选择对局')
+  pickerNode('which').before(sel);sel.onchange=()=>{cursor=0;previous=null;render()}
+  if(window.UI)UI.enhanceSelect(sel,{label:'选择对局',mode:'sheet',sheetTitle:'选择对局'})
+ }
+ const matchId=$('matchSelect').value
+ const ids=[...new Set(dataset.rows.map(r=>r.key.split('-')[0]))]
+ $('matchSelect').replaceChildren(new Option('全局题库 · 全部录像',''),...ids.map(id=>new Option(dataset.titles[id]||id,id)))
+ if(ids.includes(matchId))$('matchSelect').value=matchId
+ if(window.UI)UI.sync($('matchSelect'))
+ $('which').replaceChildren(new Option('全部英雄',''),...dataset.heroes.map(n=>new Option(n,n)))
+ if(window.UI)UI.sync($('which'))
+ $('which').onchange=render
+ if(!$('review').hidden)pickerNode('which').before(pickerNode('matchSelect'))
+ else mountQuiz()
+ statusText(localService?'全局学习 · 按录像筛选不会限制识别范围':'离线答题 · 仅保存在本浏览器，可在样本库导出')
+ render()
+ }catch{statusText('题目加载失败，请检查本地服务或浏览器存储权限。');dataset=null}
+}
+function render(){
+ const rows=dataset.rows.filter(r=>!$('matchSelect').value||r.key.split('-')[0]===$('matchSelect').value)
+ const test={all:r=>true,wait:r=>!r.label,yes:r=>dataset.heroes.includes(r.label),special:r=>special.includes(r.label),no:r=>r.label==='-'}
+ $('count').textContent=rows.length+' 个样本 · '+new Set(rows.map(r=>r.key.split('-')[0])).size+' 段录像'
+ $('filters').replaceChildren()
+ for(const [id,txt] of Object.entries({all:'全部',wait:'待复核',yes:'已确认英雄',special:'特殊目标',no:'已排除'})){
+  let el=document.createElement('button');el.textContent=txt+' '+rows.filter(test[id]).length
+  el.className=filter===id?'on':'';el.onclick=()=>{filter=id;render()};$('filters').append(el)
+ }
+ quiz(rows);$('library').replaceChildren();if($('review').hidden)return
+ const list=rows.filter(test[filter]).filter(r=>!$('which').value||(r.label||r.guess)===$('which').value)
+ for(const r of list){
+  const el=document.createElement('article')
+  el.innerHTML='<img class="frame" loading="lazy"><div class="line"><img class="face"><b></b><small class="push"></small></div><select aria-label="确认头像"></select>'
+  el.querySelector('.frame').src=r.body;el.querySelector('.face').src=r.face
+  el.querySelector('b').textContent=r.label==='-'?'已排除':r.label||((r.confident?'双重匹配 ':'候选 ')+(r.guess||'未知'))
+  el.querySelector('small').textContent=Math.floor(r.t/60)+':'+String(Math.floor(r.t%60)).padStart(2,'0')
+  const sel=el.querySelector('select')
+  sel.add(new Option('待复核',''));sel.add(new Option('排除','-'))
+  if(r.label&&r.label!=='-')sel.add(new Option(r.label,r.label))
+  function populate(){
+   if(sel.dataset.filled)return
+   for(const n of [...special,...dataset.heroes])if(n!==r.label)sel.add(new Option(n,n))
+   sel.dataset.filled='1'
+  }
+  sel.onfocus=sel.onpointerdown=populate
+  sel.value=r.label;sel.disabled=false
+  if(window.UI)UI.enhanceSelect(sel,{label:'确认头像',mode:'sheet',sheetTitle:'确认头像',beforeOpen:populate})
+  sel.onchange=async()=>{
+   const label=sel.value;sel.disabled=true
+   try{
+    await persist([r.key],label,r.label);previous=null;render()
+   }catch{sel.disabled=false;sel.value=r.label;if(window.UI)UI.sync(sel);$('help').textContent='保存失败，请检查服务。'}
+  }
+  $('library').append(el)
+ }
+ if(!list.length)$('library').textContent='当前筛选下没有样本。'
+}
+$('exportLabels').onclick=()=>{
+ if(!dataset)return
+ const a=document.createElement('a')
+ a.download='labels.json';a.href=URL.createObjectURL(new Blob([JSON.stringify(Object.fromEntries(dataset.rows.map(r=>[r.key,r.label])),null,2)]))
+ a.click();setTimeout(()=>URL.revokeObjectURL(a.href),2000)
+}
+if(localService&&!location.pathname.endsWith('/Jixiaoman.html')){
+ $('title').textContent='战斗分析';$('source').textContent='头像连续确认 · 多目标时点击红条'
+}else{
+ $('offline').textContent='请连接本地复盘服务读取个人录像。'
+}
+
+if(location.hash==='#review')window.addEventListener('DOMContentLoaded',()=>changeTab('review'))
+let cursor=0,previous=null
+function quiz(rows){
+ const box=$('quiz');box.replaceChildren()
+ const pending=rows.filter(r=>!r.label&&!r.confident)
+ const todo=Array.from(new Map(pending.map(r=>[r.group,r]).reverse()).values()).reverse().sort((a,b)=>(a.priority??1)-(b.priority??1)||Number(!!a.guess)-Number(!!b.guess)||a.t-b.t)
+ if(!todo.length&&!previous){box.textContent='暂无低置信题目。其余样本仍可在待复核中检查。';return}
+ const r=todo[cursor%todo.length]
+ const wrap=document.createElement('section');box.append(wrap)
+ wrap.innerHTML='<div class="line"><h2>认一认 · 这是什么目标？</h2><small class="push"></small></div><div class="question"><div><img class="bodypic"><img class="targetpic"></div><div><p></p><div class="answers"></div></div></div><div class="actions"></div>'
+ wrap.querySelector('small').textContent=todo.length+' 组 · '+pending.length+' 个待确认'
+ function button(parent,txt,fn,src){
+  const b=document.createElement('button');b.textContent=txt;b.onclick=fn
+  if(src){const icon=new Image();icon.src=src;b.prepend(icon)}
+  parent.append(b);return b
+ }
+ async function saveChoice(keys,value,expected=''){
+  for(const b of wrap.querySelectorAll('button'))b.disabled=true
+  try{
+   await persist(keys,value,expected)
+   previous=value?{keys,value}:null;cursor=0
+   statusText((value==='-'?'已排除 '+keys.length+' 张，不再出题或训练':value?'已保存 '+keys.length+' 个片段':'已撤销')+(localService?' · 已更新识别库':' · 仅保存在本浏览器'))
+   render()
+  }catch{quiz(rows);statusText('未保存，请刷新页面检查最新答案或浏览器存储权限。')}
+ }
+ const actions=wrap.querySelector('.actions')
+ if(previous)button(actions,'撤销上一题',()=>saveChoice(previous.keys,'',previous.value))
+ if(!r){wrap.querySelector('.question').remove();return}
+ wrap.querySelector('.bodypic').src=r.body;wrap.querySelector('.targetpic').src=r.face
+ const similar=pending.filter(v=>v.group===r.group&&v!==r)
+ const selected=new Set([r.key])
+ if(similar.length){
+  const strip=document.createElement('div');strip.className='strip'
+  const note=document.createElement('p')
+  note.textContent='相似片段 · 勾选同一目标再答题，未勾选的留到以后'
+  wrap.insertBefore(note,actions);wrap.insertBefore(strip,actions)
+  for(const v of similar){
+   const label=document.createElement('label')
+   const c=document.createElement('input');c.type='checkbox'
+   c.onchange=()=>{if(c.checked)selected.add(v.key);else selected.delete(v.key)}
+   const im=new Image();im.src=v.body
+   const face=new Image();face.src=v.face
+   label.append(im,face,c);label.title=(dataset.titles[v.key.split("-")[0]]||v.key.split("-")[0])+" · "+v.t+" 秒";strip.append(label)
+  }
+ }
+ const choices=dataset.choices[r.key.split('-')[0]]||[]
+ wrap.querySelector('p').textContent=(dataset.titles[r.key.split('-')[0]]||'')+'　片段 '+Math.floor(r.t/60)+':'+String(Math.floor(r.t%60)).padStart(2,'0')+'　'+(r.guess?'候选 · '+r.guess:'身份未知')+'　'+(choices.length?'按头像选择，未认出的头像可点击指定英雄':'未读取本局阵容，请搜索英雄')
+ const answers=wrap.querySelector('.answers')
+ if(r.guess&&!choices.some(v=>v.name===r.guess))button(answers,'跨局候选 · '+r.guess,()=>saveChoice([...selected],r.guess),r.face)
+ const slot=document.createElement('div')
+ slot.className='slotPick';slot.hidden=true
+ answers.after(slot)
+ choices.forEach((v,i)=>{
+  button(answers,v.name||'待认领 '+(i+1),()=>{
+   if(v.name){saveChoice([...selected],v.name);return}
+   slot.hidden=false;slot.replaceChildren()
+   const pick=document.createElement('select');pick.setAttribute('aria-label','为头像选择英雄')
+   pick.add(new Option('选择这张头像的英雄',''))
+   for(const n of dataset.heroes)pick.add(new Option(n,n))
+   if(window.UI)UI.enhanceSelect(pick,{label:'为头像选择英雄',mode:'sheet',sheetTitle:'为头像选择英雄'})
+   slot.append(pick)
+   const ok=button(slot,'确认并作答',()=>{if(pick.value)saveChoice([...selected],pick.value)})
+   ok.disabled=true;pick.onchange=()=>{ok.disabled=!pick.value}
+  },v.src)
+ })
+ const others=document.createElement('div');others.className='rowSpecial';others.style.cssText='display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-top:12px'
+ for(const name of special.filter(n=>!choices.some(v=>v.name===n)))button(others,name,()=>saveChoice([...selected],name))
+ const tip=document.createElement('small');tip.textContent='单独记录，不参与英雄识别训练'
+ others.append(tip);wrap.querySelector('.answers').after(others)
+ const search=document.createElement('input')
+ search.placeholder='输入英雄名';search.setAttribute('aria-label','搜索全部英雄')
+ search.setAttribute('list','allNames')
+ const names=document.createElement('datalist');names.id='allNames'
+ for(const name of dataset.heroes)names.append(new Option(name,name))
+ actions.append(search,names)
+ const confirm=button(actions,'确认英雄',()=>{if(dataset.heroes.includes(search.value.trim()))saveChoice([...selected],search.value.trim())})
+ confirm.disabled=true
+ search.oninput=()=>{confirm.disabled=!dataset.heroes.includes(search.value.trim())}
+ search.onkeydown=e=>{if(e.key==='Enter'&&!e.isComposing&&!confirm.disabled)confirm.click()}
+ search.disabled=false
+ const discard=button(actions,'看不清，永久排除',()=>saveChoice([...selected],'-'))
+ discard.title='排除主图和勾选的相似图，不再出题或用于训练'
+ selectedHint()
+ function selectedHint(){discard.textContent='看不清，永久排除'+(selected.size>1?'（'+selected.size+' 张）':'')}
+ wrap.addEventListener('change',selectedHint)
+
+}
+
+if(localService&&!location.pathname.endsWith('/Jixiaoman.html'))$('replayLink').hidden=true
+
+const embedded={heroes:[],rows:[],choices:{},titles:{}}
+</script></body></html>

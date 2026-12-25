@@ -1,0 +1,17 @@
+*
+!/.gitignore
+!/LICENSE
+!/README.md
+!/requirements.txt
+!/index.html
+!/outputs/
+!/outputs/*.py
+!/outputs/inspect.html
+!/outputs/Jixiaoman.html
+!/outputs/replay.template
+!/outputs/Replay.cmd
+!/outputs/damage.js
+!/outputs/herolist.json
+!/outputs/verified-gold.json
+!/tests/
+!/tests/*.js
